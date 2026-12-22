@@ -85,14 +85,74 @@ $("loginBtn").onclick=async()=>{
  if(error)return msg(error.message,true);await loadDashboard();
 };
 $("logoutBtn").onclick=async()=>{await client.auth.signOut();showAuth();msg("आप Logout हो गए हैं।")};
-async function loadDashboard(){
- const {data:{user}}=await client.auth.getUser();$("studentEmail").textContent=user?.email||"";
- showDashboard();$("examList").textContent="टेस्ट लोड हो रहे हैं...";
- const {data,error}=await client.from("exams").select("id,title,description,is_premium").order("id");
- if(error){$("examList").textContent="टेस्ट लोड नहीं हुए: "+error.message;return}
- if(!data.length){$("examList").textContent="अभी कोई टेस्ट उपलब्ध नहीं है। Admin द्वारा exams table में टेस्ट जोड़ने पर यहाँ दिखेंगे।";return}
+async function loadDashboard()async function loadDashboard(){
+ const {data:{user}}=await client.auth.getUser();
+ $("studentEmail").textContent=user?.email||"";
+ showDashboard();
+
+ $("examList").textContent="टेस्ट लोड हो रहे हैं...";
+ const {data,error}=await client.from("exams")
+  .select("id,title,description,is_premium").order("id");
+
+ if(error){
+  $("examList").textContent="टेस्ट लोड नहीं हुए: "+error.message;
+  return;
+ }
+
  $("examList").innerHTML="";
- data.forEach(exam=>{const wrap=document.createElement("div");wrap.className="card";wrap.innerHTML=`<h3></h3><p class="muted"></p><button>टेस्ट शुरू करें</button>`;wrap.querySelector("h3").textContent=exam.title;wrap.querySelector("p").textContent=exam.description||"Mock Test";wrap.querySelector("button").onclick=()=>startExam(exam);$("examList").appendChild(wrap)});
+ if(!data.length){
+  $("examList").textContent="अभी कोई टेस्ट उपलब्ध नहीं है।";
+ }else{
+  data.forEach(exam=>{
+   const wrap=document.createElement("div");
+   wrap.className="card";
+   wrap.innerHTML="<h3></h3><p class='muted'></p><button>टेस्ट शुरू करें</button>";
+   wrap.querySelector("h3").textContent=exam.title;
+   wrap.querySelector("p").textContent=exam.description||"Mock Test";
+   wrap.querySelector("button").onclick=()=>startExam(exam);
+   $("examList").appendChild(wrap);
+  });
+ }
+
+ const history=$("previousResults");
+ history.textContent="पुराने परिणाम लोड हो रहे हैं...";
+
+ const {data:results,error:resultError}=await client
+  .from("test_results")
+  .select("id,exam_id,score,total_questions,created_at")
+  .eq("student_id",user.id)
+  .order("created_at",{ascending:false});
+
+ if(resultError){
+  history.textContent="परिणाम लोड नहीं हुए: "+resultError.message;
+  return;
+ }
+
+ if(!results.length){
+  history.textContent="अभी कोई पुराना परिणाम उपलब्ध नहीं है।";
+  return;
+ }
+
+ history.innerHTML="";
+ results.forEach(result=>{
+  const exam=data.find(e=>e.id===result.exam_id);
+  const item=document.createElement("div");
+  item.className="card";
+
+  const heading=document.createElement("h3");
+  heading.textContent=exam?.title||"Mock Test";
+
+  const score=document.createElement("p");
+  score.textContent="स्कोर: "+result.score+" / "+result.total_questions;
+
+  const date=document.createElement("p");
+  date.className="muted";
+  date.textContent=result.created_at
+   ?new Date(result.created_at).toLocaleString("hi-IN"):"";
+
+  item.append(heading,score,date);
+  history.appendChild(item);
+ });
 }
 async function startExam(exam){
  const {data,error}=await client.from("questions").select("id,question,options,correct_answer").eq("exam_id",exam.id).order("id");
