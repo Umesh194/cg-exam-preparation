@@ -80,9 +80,27 @@ $("signupBtn").onclick=async()=>{
  msg("Account request सफल! अगर Email Confirmation चालू है, तो अपने ईमेल में आए लिंक पर क्लिक करें। फिर Login करें।");
 };
 $("loginBtn").onclick=async()=>{
- hideMsg();if(!configured)return msg("पहले Supabase CONFIG सेट करें।",true);
- const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- if(error)return msg(error.message,true);await loadDashboard();
+ try{
+  hideMsg();
+  if(!configured)return msg("Supabase CONFIG सेट नहीं है।",true);
+
+  const email=$("email").value.trim();
+  const password=$("password").value;
+
+  if(!email||!password)return msg("Email और Password डालें।",true);
+
+  const {data,error}=await client.auth.signInWithPassword({
+   email:email,
+   password:password
+  });
+
+  if(error)return msg("Login Error: "+error.message,true);
+
+  await loadDashboard();
+
+ }catch(err){
+  msg("Error: "+err.message,true);
+ }
 };
 $("logoutBtn").onclick=async()=>{await client.auth.signOut();showAuth();msg("आप Logout हो गए हैं।")};
 async function loadDashboard()async function loadDashboard(){
