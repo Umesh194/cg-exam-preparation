@@ -1,62 +1,120 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CG Exam Preparation</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#182235}
-header{background:#173b70;color:white;padding:24px 16px;text-align:center}
-header h1{margin:0 0 8px;font-size:27px}header p{margin:0;color:#dbeafe}
-main{max-width:850px;margin:24px auto;padding:0 14px}
-.card{background:white;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px #17255412}
-button{background:#1769aa;color:white;border:0;border-radius:8px;padding:11px 17px;font-size:15px;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}.muted{color:#64748b}.option{display:block;width:100%;text-align:left;margin:9px 0;background:#edf4fc;color:#172235}
-.option.selected{outline:2px solid #1769aa;background:#dcecff}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#quiz,#result{display:none}.question{font-size:19px;font-weight:bold;margin:18px 0}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.navbtn{padding:8px 12px;background:#e2e8f0;color:#172235}.navbtn.done{background:#c7e9d3}
-footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
+:root{--blue:#173b70;--accent:#1769aa;--bg:#f3f6fb}*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#172235}
+header{background:var(--blue);color:#fff;padding:22px 16px;text-align:center}
+header h1{margin:0 0 6px;font-size:26px}header p{margin:0;color:#dbeafe}
+main{max-width:820px;margin:24px auto;padding:0 14px}.card{background:#fff;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px #17255412}
+input{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+button{border:0;border-radius:8px;padding:11px 16px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer;margin:4px 4px 4px 0}
+button.secondary{background:#e2e8f0;color:#172235}.muted{color:#64748b}.hidden{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.option{display:block;width:100%;text-align:left;background:#edf4fc;color:#172235;margin:8px 0}.option.selected{outline:2px solid var(--accent);background:#dcecff}
+#message{padding:10px;border-radius:8px;background:#eff6ff;color:#1e40af;margin:10px 0;display:none}
+#message.error{background:#fef2f2;color:#991b1b}
+footer{text-align:center;color:#64748b;padding:18px;font-size:13px}
 </style>
 </head>
 <body>
 <header><h1>CG Exam Preparation</h1><p>छत्तीसगढ़ प्रतियोगी परीक्षाओं की तैयारी अब आसान</p></header>
 <main>
-<section class="card" id="home">
-<h2>मॉक टेस्ट – 01</h2>
-<p>CG सामान्य ज्ञान • 10 प्रश्न • समय: 10 मिनट</p>
-<p class="muted">यह शुरुआती डेमो टेस्ट है। आगे इसमें लॉगिन, नए टेस्ट और प्रीमियम सुविधाएँ जोड़ी जाएँगी।</p>
-<button onclick="startTest()">टेस्ट शुरू करें</button>
+<div id="message"></div>
+<section class="card" id="configNotice">
+<strong>पहली बार सेटअप:</strong>
+<p class="muted">इस वेबसाइट को Supabase से जोड़ने के लिए नीचे CONFIG में Project URL और Publishable Key डालकर GitHub पर अपडेट करना होगा।</p>
 </section>
-<section class="card" id="quiz">
-<div class="top"><strong id="progress"></strong><strong>समय: <span id="timer">10:00</span></strong></div>
-<div id="nav" class="nav"></div>
-<div class="question" id="question"></div>
-<div id="options"></div>
-<div class="top"><button class="navbtn" onclick="prev()">पिछला</button><button onclick="next()">अगला</button><button style="background:#15803d" onclick="submitTest()">टेस्ट सबमिट करें</button></div>
+<section class="card" id="authCard">
+<h2 id="authTitle">Student Login</h2>
+<label>ईमेल</label><input id="email" type="email" placeholder="आपका ईमेल">
+<label>पासवर्ड</label><input id="password" type="password" placeholder="कम से कम 6 अक्षर">
+<div class="row"><div><button id="loginBtn">Login</button><button class="secondary" id="signupBtn">नया Account बनाएँ</button></div></div>
+<p class="muted">नया विद्यार्थी हैं? नया Account बनाएँ पर क्लिक करें।</p>
 </section>
-<section class="card" id="result">
-<h2>आपका परिणाम</h2><h1 id="score"></h1><p id="summary"></p><div id="review"></div>
-<button onclick="location.reload()">फिर से शुरू करें</button>
+<section class="card hidden" id="dashboard">
+<div class="row"><div><h2>Student Dashboard</h2><p id="studentEmail" class="muted"></p></div><button class="secondary" id="logoutBtn">Logout</button></div>
+<h3>उपलब्ध Mock Tests</h3><div id="examList">टेस्ट लोड हो रहे हैं...</div>
 </section>
-</main>
-<footer>© 2026 CG Exam Preparation</footer>
+<section class="card hidden" id="quizCard">
+<div class="row"><strong id="qProgress"></strong><strong id="clock">10:00</strong></div>
+<h3 id="qText"></h3><div id="opts"></div>
+<div class="row"><button class="secondary" id="prevBtn">पिछला</button><button id="nextBtn">अगला</button><button id="submitBtn">Submit Test</button></div>
+</section>
+<section class="card hidden" id="resultCard">
+<h2>आपका परिणाम</h2><h1 id="scoreText"></h1><p id="resultSummary"></p><div id="answerReview"></div><button id="backBtn">Dashboard पर जाएँ</button>
+</section>
+</main><footer>© 2026 CG Exam Preparation</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const qs=[
-["छत्तीसगढ़ राज्य का गठन कब हुआ?",["1 नवंबर 2000","1 नवंबर 1999","15 अगस्त 2000","26 जनवरी 2001"],0],
-["छत्तीसगढ़ की राजधानी कौन-सी है?",["बिलासपुर","रायपुर","दुर्ग","जगदलपुर"],1],
-["छत्तीसगढ़ का राजकीय पशु कौन-सा है?",["बाघ","वन भैंसा","हाथी","बारहसिंगा"],1],
-["चित्रकोट जलप्रपात किस नदी पर स्थित है?",["महानदी","शिवनाथ","इंद्रावती","अरपा"],2],
-["छत्तीसगढ़ का राजकीय वृक्ष कौन-सा है?",["साल","पीपल","बरगद","नीम"],0],
-["भिलाई इस्पात संयंत्र किस जिले में है?",["रायपुर","दुर्ग","बस्तर","कोरबा"],1],
-["सिरपुर किस नदी के किनारे स्थित है?",["महानदी","इंद्रावती","शिवनाथ","हसदेव"],0],
-["कांगेर घाटी राष्ट्रीय उद्यान किस जिले में है?",["दंतेवाड़ा","बस्तर","रायगढ़","कबीरधाम"],1],
-["छत्तीसगढ़ का राजकीय पक्षी कौन-सा है?",["मोर","पहाड़ी मैना","तोता","सारस"],1],
-["राजिम किसके लिए प्रसिद्ध है?",["तीर्थ स्थल","कोयला खदान","इस्पात उद्योग","बंदरगाह"],0]
-];
-let idx=0,answers=Array(qs.length).fill(-1),remaining=600,interval;
-function startTest(){home.style.display='none';quiz.style.display='block';render();interval=setInterval(()=>{remaining--;timer.textContent=Math.floor(remaining/60)+":"+String(remaining%60).padStart(2,'0');if(remaining<=0)submitTest()},1000)}
-function render(){progress.textContent=`प्रश्न ${idx+1} / ${qs.length}`;question.textContent=qs[idx][0];options.innerHTML='';qs[idx][1].forEach((v,i)=>{let b=document.createElement('button');b.className='option'+(answers[idx]===i?' selected':'');b.textContent=String.fromCharCode(65+i)+'. '+v;b.onclick=()=>{answers[idx]=i;render()};options.appendChild(b)});nav.innerHTML='';qs.forEach((q,i)=>{let b=document.createElement('button');b.className='navbtn'+(answers[i]!==-1?' done':'');b.textContent=i+1;b.onclick=()=>{idx=i;render()};nav.appendChild(b)})}
-function next(){if(idx<qs.length-1){idx++;render()}}function prev(){if(idx>0){idx--;render()}}
-function submitTest(){clearInterval(interval);quiz.style.display='none';result.style.display='block';let correct=answers.filter((a,i)=>a===qs[i][2]).length,wrong=answers.filter((a,i)=>a!==-1&&a!==qs[i][2]).length,skip=answers.filter(a=>a===-1).length;score.textContent=`${correct} / ${qs.length}`;summary.textContent=`सही: ${correct} | गलत: ${wrong} | छोड़े: ${skip}`;review.innerHTML='<h3>उत्तर समीक्षा</h3>'+qs.map((q,i)=>`<p><b>${i+1}. ${q[0]}</b><br>सही उत्तर: ${q[1][q[2]]}<br>आपका उत्तर: ${answers[i]===-1?'नहीं दिया':q[1][answers[i]]}</p>`).join('')}
+// Supabase Dashboard > Project Settings > API Keys से ये दोनों values भरें.
+// केवल Project URL और Publishable Key (sb_publishable_...) इस्तेमाल करें.
+const SUPABASE_URL = "https://mdemawlwxgrjyftuyglk.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PY3TfZQC-8S36lPUCGMb1Q_9RwIlPny";
+const configured = SUPABASE_URL.startsWith("https://") && SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_");
+const client = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+const $ = id => document.getElementById(id);
+let currentExam=null, questions=[], answers=[], current=0, seconds=600, ticker=null;
+function msg(t,error=false){$("message").textContent=t;$("message").style.display="block";$("message").className=error?"error":""}
+function hideMsg(){$("message").style.display="none"}
+function showAuth(){ $("authCard").classList.remove("hidden");$("dashboard").classList.add("hidden");$("quizCard").classList.add("hidden");$("resultCard").classList.add("hidden");}
+function showDashboard(){ $("authCard").classList.add("hidden");$("dashboard").classList.remove("hidden");$("quizCard").classList.add("hidden");$("resultCard").classList.add("hidden");}
+async function authReady(){
+ if(!configured){msg("अभी Supabase CONFIG सेट नहीं है। index.html में Project URL और Publishable Key डालना बाकी है।",true);return;}
+ const {data:{session}}=await client.auth.getSession();
+ if(session){await loadDashboard()}else{showAuth()}
+}
+$("signupBtn").onclick=async()=>{
+ hideMsg();if(!configured)return msg("पहले Supabase CONFIG सेट करें।",true);
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||password.length<6)return msg("सही ईमेल और कम से कम 6 अक्षर का पासवर्ड डालें।",true);
+ const {error}=await client.auth.signUp({email,password});
+ if(error)return msg(error.message,true);
+ msg("Account request सफल! अगर Email Confirmation चालू है, तो अपने ईमेल में आए लिंक पर क्लिक करें। फिर Login करें।");
+};
+$("loginBtn").onclick=async()=>{
+ hideMsg();if(!configured)return msg("पहले Supabase CONFIG सेट करें।",true);
+ const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error)return msg(error.message,true);await loadDashboard();
+};
+$("logoutBtn").onclick=async()=>{await client.auth.signOut();showAuth();msg("आप Logout हो गए हैं।")};
+async function loadDashboard(){
+ const {data:{user}}=await client.auth.getUser();$("studentEmail").textContent=user?.email||"";
+ showDashboard();$("examList").textContent="टेस्ट लोड हो रहे हैं...";
+ const {data,error}=await client.from("exams").select("id,title,description,is_premium").order("id");
+ if(error){$("examList").textContent="टेस्ट लोड नहीं हुए: "+error.message;return}
+ if(!data.length){$("examList").textContent="अभी कोई टेस्ट उपलब्ध नहीं है। Admin द्वारा exams table में टेस्ट जोड़ने पर यहाँ दिखेंगे।";return}
+ $("examList").innerHTML="";
+ data.forEach(exam=>{const wrap=document.createElement("div");wrap.className="card";wrap.innerHTML=`<h3></h3><p class="muted"></p><button>टेस्ट शुरू करें</button>`;wrap.querySelector("h3").textContent=exam.title;wrap.querySelector("p").textContent=exam.description||"Mock Test";wrap.querySelector("button").onclick=()=>startExam(exam);$("examList").appendChild(wrap)});
+}
+async function startExam(exam){
+ const {data,error}=await client.from("questions").select("id,question,options,correct_answer").eq("exam_id",exam.id).order("id");
+ if(error)return msg(error.message,true);if(!data.length)return msg("इस टेस्ट में अभी प्रश्न नहीं जोड़े गए हैं।",true);
+ currentExam=exam;questions=data;answers=Array(data.length).fill(-1);current=0;seconds=600;
+ $("dashboard").classList.add("hidden");$("quizCard").classList.remove("hidden");renderQ();
+ clearInterval(ticker);ticker=setInterval(()=>{seconds--;$("clock").textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");if(seconds<=0)submitQuiz()},1000);
+}
+function renderQ(){
+ const q=questions[current];$("qProgress").textContent=`प्रश्न ${current+1} / ${questions.length}`;$("qText").textContent=q.question;$("opts").innerHTML="";
+ let opts=Array.isArray(q.options)?q.options:Object.values(q.options||{});
+ opts.forEach((v,i)=>{let b=document.createElement("button");b.className="option"+(answers[current]===i?" selected":"");b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>{answers[current]=i;renderQ()};$("opts").appendChild(b)});
+}
+$("prevBtn").onclick=()=>{if(current>0){current--;renderQ()}};
+$("nextBtn").onclick=()=>{if(current<questions.length-1){current++;renderQ()}};
+$("submitBtn").onclick=submitQuiz;
+async function submitQuiz(){
+ if(!questions.length)return;clearInterval(ticker);
+ let score=0;questions.forEach((q,i)=>{if(answers[i]===Number(q.correct_answer))score++});
+ const {data:{user}}=await client.auth.getUser();
+ const {error}=await client.from("test_results").insert({student_id:user.id,exam_id:currentExam.id,score,total_questions:questions.length});
+ $("quizCard").classList.add("hidden");$("resultCard").classList.remove("hidden");
+ $("scoreText").textContent=`${score} / ${questions.length}`;$("resultSummary").textContent=`सही उत्तर: ${score} | गलत/छोड़े गए: ${questions.length-score}`+(error?" | परिणाम सेव नहीं हो पाया: "+error.message:" | परिणाम सेव हो गया।");
+ $("answerReview").innerHTML="<h3>उत्तर समीक्षा</h3>";
+ questions.forEach((q,i)=>{let p=document.createElement("p");let opts=Array.isArray(q.options)?q.options:Object.values(q.options||{});p.textContent=`${i+1}. ${q.question} — सही उत्तर: ${opts[Number(q.correct_answer)]||"—"}; आपका उत्तर: ${answers[i]<0?"नहीं दिया":opts[answers[i]]}`;$("answerReview").appendChild(p)});
+}
+$("backBtn").onclick=loadDashboard;
+authReady();
 </script>
 </body></html>
