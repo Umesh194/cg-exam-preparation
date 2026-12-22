@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CG Exam Preparation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#182235}
+header{background:#173b70;color:white;padding:24px 16px;text-align:center}
+header h1{margin:0 0 8px;font-size:27px}header p{margin:0;color:#dbeafe}
+main{max-width:850px;margin:24px auto;padding:0 14px}
+.card{background:white;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px #17255412}
+button{background:#1769aa;color:white;border:0;border-radius:8px;padding:11px 17px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}.muted{color:#64748b}.option{display:block;width:100%;text-align:left;margin:9px 0;background:#edf4fc;color:#172235}
+.option.selected{outline:2px solid #1769aa;background:#dcecff}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#quiz,#result{display:none}.question{font-size:19px;font-weight:bold;margin:18px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.navbtn{padding:8px 12px;background:#e2e8f0;color:#172235}.navbtn.done{background:#c7e9d3}
+footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>CG Exam Preparation</h1><p>छत्तीसगढ़ प्रतियोगी परीक्षाओं की तैयारी अब आसान</p></header>
+<main>
+<section class="card" id="home">
+<h2>मॉक टेस्ट – 01</h2>
+<p>CG सामान्य ज्ञान • 10 प्रश्न • समय: 10 मिनट</p>
+<p class="muted">यह शुरुआती डेमो टेस्ट है। आगे इसमें लॉगिन, नए टेस्ट और प्रीमियम सुविधाएँ जोड़ी जाएँगी।</p>
+<button onclick="startTest()">टेस्ट शुरू करें</button>
+</section>
+<section class="card" id="quiz">
+<div class="top"><strong id="progress"></strong><strong>समय: <span id="timer">10:00</span></strong></div>
+<div id="nav" class="nav"></div>
+<div class="question" id="question"></div>
+<div id="options"></div>
+<div class="top"><button class="navbtn" onclick="prev()">पिछला</button><button onclick="next()">अगला</button><button style="background:#15803d" onclick="submitTest()">टेस्ट सबमिट करें</button></div>
+</section>
+<section class="card" id="result">
+<h2>आपका परिणाम</h2><h1 id="score"></h1><p id="summary"></p><div id="review"></div>
+<button onclick="location.reload()">फिर से शुरू करें</button>
+</section>
+</main>
+<footer>© 2026 CG Exam Preparation</footer>
+<script>
+const qs=[
+["छत्तीसगढ़ राज्य का गठन कब हुआ?",["1 नवंबर 2000","1 नवंबर 1999","15 अगस्त 2000","26 जनवरी 2001"],0],
+["छत्तीसगढ़ की राजधानी कौन-सी है?",["बिलासपुर","रायपुर","दुर्ग","जगदलपुर"],1],
+["छत्तीसगढ़ का राजकीय पशु कौन-सा है?",["बाघ","वन भैंसा","हाथी","बारहसिंगा"],1],
+["चित्रकोट जलप्रपात किस नदी पर स्थित है?",["महानदी","शिवनाथ","इंद्रावती","अरपा"],2],
+["छत्तीसगढ़ का राजकीय वृक्ष कौन-सा है?",["साल","पीपल","बरगद","नीम"],0],
+["भिलाई इस्पात संयंत्र किस जिले में है?",["रायपुर","दुर्ग","बस्तर","कोरबा"],1],
+["सिरपुर किस नदी के किनारे स्थित है?",["महानदी","इंद्रावती","शिवनाथ","हसदेव"],0],
+["कांगेर घाटी राष्ट्रीय उद्यान किस जिले में है?",["दंतेवाड़ा","बस्तर","रायगढ़","कबीरधाम"],1],
+["छत्तीसगढ़ का राजकीय पक्षी कौन-सा है?",["मोर","पहाड़ी मैना","तोता","सारस"],1],
+["राजिम किसके लिए प्रसिद्ध है?",["तीर्थ स्थल","कोयला खदान","इस्पात उद्योग","बंदरगाह"],0]
+];
+let idx=0,answers=Array(qs.length).fill(-1),remaining=600,interval;
+function startTest(){home.style.display='none';quiz.style.display='block';render();interval=setInterval(()=>{remaining--;timer.textContent=Math.floor(remaining/60)+":"+String(remaining%60).padStart(2,'0');if(remaining<=0)submitTest()},1000)}
+function render(){progress.textContent=`प्रश्न ${idx+1} / ${qs.length}`;question.textContent=qs[idx][0];options.innerHTML='';qs[idx][1].forEach((v,i)=>{let b=document.createElement('button');b.className='option'+(answers[idx]===i?' selected':'');b.textContent=String.fromCharCode(65+i)+'. '+v;b.onclick=()=>{answers[idx]=i;render()};options.appendChild(b)});nav.innerHTML='';qs.forEach((q,i)=>{let b=document.createElement('button');b.className='navbtn'+(answers[i]!==-1?' done':'');b.textContent=i+1;b.onclick=()=>{idx=i;render()};nav.appendChild(b)})}
+function next(){if(idx<qs.length-1){idx++;render()}}function prev(){if(idx>0){idx--;render()}}
+function submitTest(){clearInterval(interval);quiz.style.display='none';result.style.display='block';let correct=answers.filter((a,i)=>a===qs[i][2]).length,wrong=answers.filter((a,i)=>a!==-1&&a!==qs[i][2]).length,skip=answers.filter(a=>a===-1).length;score.textContent=`${correct} / ${qs.length}`;summary.textContent=`सही: ${correct} | गलत: ${wrong} | छोड़े: ${skip}`;review.innerHTML='<h3>उत्तर समीक्षा</h3>'+qs.map((q,i)=>`<p><b>${i+1}. ${q[0]}</b><br>सही उत्तर: ${q[1][q[2]]}<br>आपका उत्तर: ${answers[i]===-1?'नहीं दिया':q[1][answers[i]]}</p>`).join('')}
+</script>
+</body></html>
